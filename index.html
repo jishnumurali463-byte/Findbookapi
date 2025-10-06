@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Finder</title>
+  <!-- bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- font awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body>
+  <div style="height: 100vh;" class="bg-black d-flex justify-content-center align-items-center flex-column p-5">
+    <h1 class="text-white">FIND YOUR BOOKS</h1>
+    <div class="d-flex my-5 w-50">
+      <input id="userinput" type="text" class="form-control me-2 w-100" placeholder="Enter book title">
+      <button onclick="generateBook()" class="btn btn-danger text-white border-4">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </div>
+    <div id="output" class="d-flex justify-content-center"></div>
+  </div>
+
+  <script>
+    const generateBook = async () => {
+      const query = userinput.value.trim().toLowerCase();
+      if (query) {
+        const response = await fetch(`https://www.googleapis.com/books/v1/volumes?q=intitle:${query}`);
+        if (response.status == 200) {
+          const data = await response.json();
+          console.log(data);
+
+          if (!data.items || data.items.length == 0) {
+            alert("No books found. Try another search.");
+            output.innerHTML = "";
+            return;
+          }
+          const book = data.items.find(item => 
+            item.volumeInfo.title && item.volumeInfo.title.toLowerCase() == query
+          );
+
+          if (!book) {
+            alert("No exact match found. Try another title.");
+            output.innerHTML = "";
+            return;
+          }
+
+      const info = book.volumeInfo;
+      const thumbnail = info.imageLinks ? info.imageLinks.thumbnail : "https://via.placeholder.com/150";
+      const title = info.title ? info.title : "Unknown Title";
+      const authors = info.authors ? info.authors.join(", ") : "Unknown Author";
+
+output.innerHTML = `
+  <div class="card" style="width: 16rem;">
+    <img src="${thumbnail}" class="card-img-top" alt="Book Image">
+    <div class="card-body text-center">
+      <h6 class="card-title">${title}</h6>
+      <p class="card-text text-muted">${authors}</p>
+    </div>
+  </div>
+`;
+
+
+        } else {
+          alert("Error fetching book data. Try again later.");
+        }
+      } else {
+        alert("Please enter a book name");
+      }
+    }
+  </script>
+</body>
+</html>
